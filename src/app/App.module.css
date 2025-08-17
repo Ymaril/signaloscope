@@ -1,0 +1,73 @@
+.bgLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 2rem;
+  text-align: center;
+
+  gap: 1.25rem;
+}
+
+.page > * {
+  max-width: 1280px;
+  width: 100%;
+}
+
+.logoRow {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+
+@keyframes logo-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.logoReact:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logoReact {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.title {
+  font-size: 3.2em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.card {
+  padding: 2em;
+}
+
+.helper {
+  margin: 0.75rem 0 0;
+}
+
+.readDocs {
+  color: #888;
+}
