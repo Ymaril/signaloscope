@@ -37,15 +37,17 @@ export function Reticle({
   const swDesired = R0 / RATIO_TARGET
   const swMin = R0 / RATIO_MAX
   const swMax = R0 / RATIO_MIN
-  const sw = Math.max(1, Math.min(swMax, Math.max(swMin, swDesired)))
+  const swFinal = Math.max(1, Math.min(swMax, Math.max(swMin, swDesired)))
 
   const centerX = width / 2
   const pxBase = Math.max(0, Math.min(padding, width / 2 - 1))
-  const px = Math.max(pxBase, sw / 2)
+  const px = Math.max(pxBase, swFinal / 2)
 
   const tAnchor = easeOutQuad(v)
   const leftX = lerp(px, centerX, tAnchor)
   const rightX = lerp(width - px, centerX, tAnchor)
+
+  const sw = lerp(swFinal * 0.5, swFinal, tAnchor)
 
   const dLeft  = `M ${leftX} ${y1} A ${R} ${R} 0 0 0 ${leftX} ${y2}`
   const dRight = `M ${rightX} ${y1} A ${R} ${R} 0 0 1 ${rightX} ${y2}`
