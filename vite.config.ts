@@ -11,5 +11,8 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
+    headers: {
+      "Permissions-Policy": "accelerometer=(self), gyroscope=(self), magnetometer=(self)"
+    }
   },
 });
