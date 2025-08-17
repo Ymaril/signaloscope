@@ -1,23 +1,23 @@
-import { useMemo } from "react"
-import { Reticle } from "./Reticle"
+import { useMemo } from "react";
+import { Reticle } from "./Reticle";
 
 export type ReticleOverlayProps = {
-  values: number[]
-  width?: number
-  height?: number
-  padding?: number
-}
+  values: number[];
+  width?: number;
+  height?: number;
+  padding?: number;
+};
 
 export default function ReticleOverlay({
   values,
   width = 700,
   height = 200,
-  padding = 20
+  padding = 20,
 }: ReticleOverlayProps) {
-  const sorted = useMemo(() => [...values].sort((a, b) => b - a), [values])
+  const sorted = useMemo(() => [...values].sort((a, b) => b - a), [values]);
 
-  const softnessPx = Math.max(0.5, width * 0.002)
-  const alpha = 0.18
+  const softnessPx = Math.max(0.5, width * 0.002);
+  const alpha = 0.18;
 
   return (
     <svg
@@ -50,5 +50,5 @@ export default function ReticleOverlay({
         ))}
       </g>
     </svg>
-  )
+  );
 }
