@@ -1,17 +1,17 @@
-import { useId, useState } from 'react'
-import { Camera } from '@/entities/camera'
-import { ReticleOverlay } from '@/features/reticle-overlay'
-import s from './App.module.css'
+import { useId, useState } from "react";
+import { Camera } from "@/entities/camera";
+import { ReticleOverlay } from "@/features/reticle-overlay";
+import s from "./App.module.css";
 
 export default function App() {
-  const [roundnessA, setRoundnessA] = useState(0.5)
-  const [roundnessB, setRoundnessB] = useState(0.5)
+  const [roundnessA, setRoundnessA] = useState(0.5);
+  const [roundnessB, setRoundnessB] = useState(0.5);
 
-  const RETICLE_H = 200
-  const RETICLE_W = 1000
+  const RETICLE_H = 200;
+  const RETICLE_W = 1000;
 
-  const idA = useId()
-  const idB = useId()
+  const idA = useId();
+  const idB = useId();
 
   return (
     <>
@@ -19,11 +19,21 @@ export default function App() {
         <Camera />
       </div>
 
-      <div className={s.reticleWrap} style={{ width: `min(92vw, ${RETICLE_W}px)` }}>
-        <ReticleOverlay values={[roundnessA, roundnessB]} height={RETICLE_H} width={RETICLE_W} />
+      <div
+        className={s.reticleWrap}
+        style={{ width: `min(92vw, ${RETICLE_W}px)` }}
+      >
+        <ReticleOverlay
+          values={[roundnessA, roundnessB]}
+          height={RETICLE_H}
+          width={RETICLE_W}
+        />
       </div>
 
-      <div className={s.controls} style={{ top: `calc(50% + ${RETICLE_H / 2}px + 16px)` }}>
+      <div
+        className={s.controls}
+        style={{ top: `calc(50% + ${RETICLE_H / 2}px + 16px)` }}
+      >
         <label htmlFor={idA}>Скругление: {roundnessA.toFixed(3)}</label>
         <input
           id={idA}
@@ -53,5 +63,5 @@ export default function App() {
         <p>Здесь будет нижняя панель: статус/подсказки/кнопки</p>
       </div>
     </>
-  )
+  );
 }

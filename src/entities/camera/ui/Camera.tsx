@@ -1,32 +1,32 @@
-import { useEffect, useRef } from "react"
-import styles from "./Camera.module.css"
+import { useEffect, useRef } from "react";
+import styles from "./Camera.module.css";
 
 export default function Camera() {
-  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    let stream: MediaStream | null = null
+    let stream: MediaStream | null = null;
 
     const start = async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) return
+        if (!navigator.mediaDevices?.getUserMedia) return;
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
-        })
+        });
         if (videoRef.current) {
-          videoRef.current.srcObject = stream
-          await videoRef.current.play()
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
         }
       } catch (e) {
-        console.error(e)
+        console.error(e);
       }
-    }
+    };
 
-    start()
+    start();
     return () => {
-      if (stream) stream.getTracks().forEach((t) => t.stop())
-    }
-  }, [])
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
 
   return (
     <video
@@ -36,5 +36,5 @@ export default function Camera() {
       muted
       className={`${styles.camera} rounded-xl shadow`}
     />
-  )
+  );
 }

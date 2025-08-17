@@ -1,1 +1,1 @@
-export { default as ReticleOverlay } from './ui/ReticleOverlay'
+export { default as ReticleOverlay } from "./ui/ReticleOverlay";
