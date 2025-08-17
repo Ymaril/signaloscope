@@ -1,1 +1,1 @@
-export type Quat = readonly [number, number, number, number] | null;
+export type Quaternion = readonly [number, number, number, number];

@@ -2,7 +2,7 @@ import { useId, useEffect, useMemo, useState } from "react";
 import { Camera } from "@/entities/camera";
 import { ReticleOverlay } from "@/features/reticle-overlay";
 import s from "./App.module.css";
-import { useRotation } from "@/shared/useRotation";
+import useRotation from "@/shared/use-rotation";
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
@@ -14,20 +14,15 @@ export default function App() {
   const RETICLE_W = 1000;
   const idB = useId();
 
-  // задай цель напрямую в виде вектора (пример — нормализованный)
   const target = useMemo<[number, number, number]>(() => {
     const v: [number, number, number] = [0.34, 0.94, 0.34];
     const L = Math.hypot(v[0], v[1], v[2]) || 1;
     return [v[0] / L, v[1] / L, v[2] / L];
   }, []);
 
-  // порог конуса (например, 60°) — считаем cos один раз
   const cosLimit = useMemo(() => Math.cos((60 * Math.PI) / 180), []);
 
-  const { direction, requestPermission } = useRotation({
-    frequency: 30,
-    alpha: 0.25,
-  });
+  const { direction, requestPermission } = useRotation(30);
 
   useEffect(() => {
     if (!direction) return;
