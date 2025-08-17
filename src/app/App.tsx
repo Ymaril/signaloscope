@@ -22,11 +22,12 @@ function angleBetween(u: [number, number, number], v: [number, number, number]) 
   const cu = Math.min(1, Math.max(-1, dot))
   return Math.acos(cu)
 }
-function scoreGaussian(angleDeg: number, sigmaDeg = 8, deadZoneDeg = 3) {
-  const a = Math.abs(angleDeg)
-  if (a <= deadZoneDeg) return 1
-  const x = (a - deadZoneDeg) / sigmaDeg
-  return clamp01(Math.exp(-x * x))
+// было: scoreGaussian(...)
+function scoreCosineWindow(angleDeg: number, maxDeg = 60) {
+  // 0..maxDeg → 1..0 по полуволне косинуса, за пределами — 0
+  if (angleDeg >= maxDeg) return 0
+  const t = angleDeg / maxDeg // 0..1
+  return clamp01((Math.cos(Math.PI * t) + 1) / 2)
 }
 
 export default function App() {
@@ -48,7 +49,7 @@ export default function App() {
     if (!o.forwardENU) return
     const angRad = angleBetween(o.forwardENU, targetENU)
     const angDeg = rad2deg(angRad)
-    const score = scoreGaussian(angDeg, 8, 3)
+    const score = scoreCosineWindow(angDeg, 60) // ← тут конус 60°
     setRoundnessA(score)
   }, [o.forwardENU, targetENU])
 
