@@ -10,14 +10,15 @@ const easeOutQuad = (x: number) => 1 - Math.pow(1 - x, 2)
 
 export function Reticle({
   value,
-  strokeWidth = 12,
+  strokeWidth = 12
 }: ReticleProps) {
   const FINISH = 0.95
+  const PADDING = 20
   const vRaw = clamp(value)
   const v = clamp(vRaw / FINISH)
 
-  const y1 = 10
-  const y2 = 200 - 10
+  const y1 = PADDING
+  const y2 = 200 - PADDING
   const halfChord = (y2 - y1) / 2
 
   const tRound = easeOutCubic(v)
@@ -26,8 +27,8 @@ export function Reticle({
 
   const centerX = 700 / 2
   const tAnchor = easeOutQuad(v)
-  const leftX = lerp(12, centerX, tAnchor)
-  const rightX = lerp(700 - 12, centerX, tAnchor)
+  const leftX = lerp(PADDING, centerX, tAnchor)
+  const rightX = lerp(700 - PADDING, centerX, tAnchor)
 
   const dLeft  = `M ${leftX} ${y1} A ${R} ${R} 0 0 0 ${leftX} ${y2}`
   const dRight = `M ${rightX} ${y1} A ${R} ${R} 0 0 1 ${rightX} ${y2}`
