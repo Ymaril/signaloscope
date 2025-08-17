@@ -31,7 +31,7 @@ export default function App() {
 
         <h1 className={s.title}>Vite + React</h1>
 
-        <ReticleOverlay values={[roundness, roundness2]} />
+        <ReticleOverlay values={[roundness, roundness2]} height={200} width={1000}/>
         <div style={{ padding: 24, fontFamily: "system-ui, sans-serif" }}>
           <label style={{ display: "block", marginBottom: 8 }}>
             Уровень скругления: {roundness.toFixed(3)}
