@@ -1,16 +1,17 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useId, useState } from 'react'
 import { Camera } from '@/entities/camera'
-import s from './App.module.css'
 import { ReticleOverlay } from '@/features/reticle-overlay'
+import s from './App.module.css'
 
 export default function App() {
-  const [count, setCount] = useState(0)
-  const [roundness, setRoundness] = useState(0.5); // 0..1
-  const [roundness2, setRoundness2] = useState(0.5); // 0..1
+  const [roundnessA, setRoundnessA] = useState(0.5)
+  const [roundnessB, setRoundnessB] = useState(0.5)
 
-  const values = [0.5, 0, 1]
+  const RETICLE_H = 200
+  const RETICLE_W = 1000
+
+  const idA = useId()
+  const idB = useId()
 
   return (
     <>
@@ -18,61 +19,38 @@ export default function App() {
         <Camera />
       </div>
 
-      {/* Контент – центрирован по экрану */}
-      <div className={s.page}>
-        <div className={s.logoRow}>
-          <a href="https://vite.dev" target="_blank">
-            <img src={viteLogo} className={s.logo} alt="Vite logo" />
-          </a>
-          <a href="https://react.dev" target="_blank">
-            <img src={reactLogo} className={`${s.logo} ${s.logoReact}`} alt="React logo" />
-          </a>
-        </div>
+      <div className={s.reticleWrap} style={{ width: `min(92vw, ${RETICLE_W}px)` }}>
+        <ReticleOverlay values={[roundnessA, roundnessB]} height={RETICLE_H} width={RETICLE_W} />
+      </div>
 
-        <h1 className={s.title}>Vite + React</h1>
+      <div className={s.controls} style={{ top: `calc(50% + ${RETICLE_H / 2}px + 16px)` }}>
+        <label htmlFor={idA}>Скругление: {roundnessA.toFixed(3)}</label>
+        <input
+          id={idA}
+          type="range"
+          min={0}
+          max={1}
+          step={0.001}
+          value={roundnessA}
+          onChange={(e) => setRoundnessA(parseFloat(e.target.value))}
+          className={s.slider}
+        />
 
-        <ReticleOverlay values={[roundness, roundness2]} height={200} width={1000}/>
-        <div style={{ padding: 24, fontFamily: "system-ui, sans-serif" }}>
-          <label style={{ display: "block", marginBottom: 8 }}>
-            Уровень скругления: {roundness.toFixed(3)}
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.001}
-            value={roundness}
-            onChange={(e) => setRoundness(parseFloat(e.target.value))}
-            style={{ width: 400, marginBottom: 16 }}
-          />
-        </div>
-        <div style={{ padding: 24, fontFamily: "system-ui, sans-serif" }}>
-          <label style={{ display: "block", marginBottom: 8 }}>
-            Уровень скругления2: {roundness2.toFixed(3)}
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.001}
-            value={roundness2}
-            onChange={(e) => setRoundness2(parseFloat(e.target.value))}
-            style={{ width: 400, marginBottom: 16 }}
-          />
-        </div>
+        <label htmlFor={idB}>Скругление 2: {roundnessB.toFixed(3)}</label>
+        <input
+          id={idB}
+          type="range"
+          min={0}
+          max={1}
+          step={0.001}
+          value={roundnessB}
+          onChange={(e) => setRoundnessB(parseFloat(e.target.value))}
+          className={s.slider}
+        />
+      </div>
 
-        <div className={s.card}>
-          <button onClick={() => setCount(c => c + 1)}>
-            count is {count}
-          </button>
-          <p className={s.helper}>
-            Edit <code>src/App.tsx</code> and save to test HMR
-          </p>
-        </div>
-
-        <p className={s.readDocs}>
-          Click on the Vite and React logos to learn more
-        </p>
+      <div className={s.bottom}>
+        <p>Здесь будет нижняя панель: статус/подсказки/кнопки</p>
       </div>
     </>
   )
