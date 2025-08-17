@@ -1,40 +1,10 @@
-import { useId, useMemo, useEffect, useState } from "react";
+import { useId, useEffect, useMemo, useState } from "react";
 import { Camera } from "@/entities/camera";
 import { ReticleOverlay } from "@/features/reticle-overlay";
 import s from "./App.module.css";
-import { useOrientation } from "@/shared/useOrientation";
+import { useRotation } from "@/shared/useRotation";
 
-const deg2rad = (d: number) => (d * Math.PI) / 180;
-const rad2deg = (r: number) => (r * 180) / Math.PI;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-
-function azElToENU(azDeg: number, elDeg: number): [number, number, number] {
-  const az = deg2rad(azDeg),
-    el = deg2rad(elDeg);
-  const ce = Math.cos(el),
-    sa = Math.sin(az),
-    ca = Math.cos(az);
-  const x = ce * sa;
-  const y = ce * ca;
-  const z = Math.sin(el);
-  const L = Math.hypot(x, y, z) || 1;
-  return [x / L, y / L, z / L];
-}
-function angleBetween(
-  u: [number, number, number],
-  v: [number, number, number],
-) {
-  const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-  const cu = Math.min(1, Math.max(-1, dot));
-  return Math.acos(cu);
-}
-// было: scoreGaussian(...)
-function scoreCosineWindow(angleDeg: number, maxDeg = 60) {
-  // 0..maxDeg → 1..0 по полуволне косинуса, за пределами — 0
-  if (angleDeg >= maxDeg) return 0;
-  const t = angleDeg / maxDeg; // 0..1
-  return clamp01((Math.cos(Math.PI * t) + 1) / 2);
-}
 
 export default function App() {
   const [roundnessA, setRoundnessA] = useState(0.5);
@@ -42,30 +12,32 @@ export default function App() {
 
   const RETICLE_H = 200;
   const RETICLE_W = 1000;
-
   const idB = useId();
 
-  const TARGET_AZ = 110;
-  const TARGET_EL = 20;
-  const targetENU = useMemo(
-    () => azElToENU(TARGET_AZ, TARGET_EL),
-    [TARGET_AZ, TARGET_EL],
-  );
+  // задай цель напрямую в виде вектора (пример — нормализованный)
+  const target = useMemo<[number, number, number]>(() => {
+    const v: [number, number, number] = [0.34, 0.94, 0.34];
+    const L = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / L, v[1] / L, v[2] / L];
+  }, []);
 
-  const o = useOrientation({
+  // порог конуса (например, 60°) — считаем cos один раз
+  const cosLimit = useMemo(() => Math.cos((60 * Math.PI) / 180), []);
+
+  const { direction, requestPermission } = useRotation({
     frequency: 30,
-    referenceFrame: "device",
-    smoothWindow: 12,
-    autoStart: false,
+    alpha: 0.25,
   });
 
   useEffect(() => {
-    if (!o.forwardENU) return;
-    const angRad = angleBetween(o.forwardENU, targetENU);
-    const angDeg = rad2deg(angRad);
-    const score = scoreCosineWindow(angDeg, 60); // ← тут конус 60°
-    setRoundnessA(score);
-  }, [o.forwardENU, targetENU]);
+    if (!direction) return;
+    const dot =
+      direction[0] * target[0] +
+      direction[1] * target[1] +
+      direction[2] * target[2];
+    const score = dot <= cosLimit ? 0 : (dot - cosLimit) / (1 - cosLimit);
+    setRoundnessA(clamp01(score));
+  }, [direction, target, cosLimit]);
 
   return (
     <>
@@ -90,14 +62,13 @@ export default function App() {
       >
         <div className={s.row}>
           <strong>Наведение на цель:</strong>{" "}
-          {o.status === "ok"
+          {direction
             ? `${(roundnessA * 100).toFixed(0)}%`
-            : o.status === "need-permission"
-              ? "нужно включить датчики"
-              : o.status}
+            : "нужно включить датчики"}
         </div>
+
         <button
-          onClick={o.requestPermission}
+          onClick={requestPermission}
           className={s.button}
           style={{ marginTop: 8 }}
         >
@@ -117,19 +88,6 @@ export default function App() {
           onChange={(e) => setRoundnessB(parseFloat(e.target.value))}
           className={s.slider}
         />
-      </div>
-
-      <div
-        className={s.bottom}
-        style={{ marginTop: 8, fontSize: 12, opacity: 0.75 }}
-      >
-        Цель: az={TARGET_AZ}°, el={TARGET_EL}°
-        {o.azEl && (
-          <>
-            {" "}
-            Текущее: az={o.azEl.az.toFixed(0)}°, el={o.azEl.el.toFixed(0)}°
-          </>
-        )}
       </div>
     </>
   );
