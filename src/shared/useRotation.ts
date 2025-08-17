@@ -1,4 +1,3 @@
-// useRotation.ts
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Quaternion, Vector3 } from "three";
 
