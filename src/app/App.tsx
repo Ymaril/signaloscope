@@ -1,5 +1,5 @@
 import { useId, useEffect, useMemo, useState } from "react";
-import { Camera } from "@/entities/camera";
+import { Camera } from "@/features/camera";
 import { ReticleOverlay } from "@/features/reticle-overlay";
 import s from "./App.module.css";
 import useRotation from "@/shared/use-rotation";
