@@ -3,10 +3,41 @@ import { Camera } from "@/features/camera";
 import { ReticleOverlay } from "@/features/reticle-overlay";
 import s from "./App.module.css";
 import useRotation from "@/shared/use-rotation";
+import OrientationDebug from "@/entities/OrientationDebug";
+import { createLocation$, LocationProvider } from "@/shared/location";
+import { useHeading$ } from "@/shared/heading";
+import type { TrueENUVector } from "@/shared/heading/operators/with-true-north";
+import type { GeoFix } from "@/shared/location/types";
+
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
 export default function App() {
+  const location$ = useMemo(() => createLocation$(false), []);
+  const { heading$, requestPermission } = useHeading$(location$);
+
+
+  const [location, setLocation] = useState<GeoFix | null>(null)
+  const [v, setV] = useState<TrueENUVector | null>(null);
+
+  const [debug, setDebug] = useState<any>(null);
+
+  useEffect(() => {
+    const sub = location$.subscribe((location) => {
+      setLocation(location);
+    });
+    return () => sub.unsubscribe()
+  }, [location$]);
+
+  useEffect(() => {
+    const sub = heading$.subscribe((heading) => {
+      setDebug(heading);
+      setV(heading);
+    });
+    return () => sub.unsubscribe()
+  }, [heading$])
+
+
   const [roundnessA, setRoundnessA] = useState(0.5);
   const [roundnessB, setRoundnessB] = useState(0.5);
 
@@ -22,6 +53,7 @@ export default function App() {
 
   const cosLimit = useMemo(() => Math.cos((60 * Math.PI) / 180), []);
 
+  /*
   const { direction, requestPermission } = useRotation(30);
 
   useEffect(() => {
@@ -33,6 +65,33 @@ export default function App() {
     const score = dot <= cosLimit ? 0 : (dot - cosLimit) / (1 - cosLimit);
     setRoundnessA(clamp01(score));
   }, [direction, target, cosLimit]);
+  */
+
+  const { lat, lon } = location || {lat: 0, lon: 0};
+
+  console.log(lat, lon);
+
+  if(v) {
+    return (
+      <>
+        <button onClick={requestPermission}>Датчики</button>
+        {lat}
+        {lon}
+        {v}
+      </>
+    );
+  } else {
+    return (
+      <>
+        <button onClick={requestPermission}>Датчики</button>
+        {lat}
+        {lon}
+        Не работает
+      </>
+    );
+  }
+
+  /*
 
   return (
     <>
@@ -85,5 +144,5 @@ export default function App() {
         />
       </div>
     </>
-  );
+  ); */
 }

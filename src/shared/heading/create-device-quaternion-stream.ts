@@ -1,7 +1,7 @@
 import { Observable } from "rxjs";
-import type { Quaternion } from "../types";
+import type { Quaternion } from "./types";
 
-export const deviceQuaternion$ = (frequency = 30) =>
+export const createDeviceQuaternion$ = (frequency = 30) =>
   new Observable<Quaternion>((sub) => {
     if (typeof AbsoluteOrientationSensor === "undefined") {
       sub.complete();

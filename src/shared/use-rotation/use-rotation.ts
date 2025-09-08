@@ -1,12 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
-import { deviceQuaternion$ } from "./device-quaternion.stream";
+import { deviceQuaternion$ } from "../heading/create-device-quaternion-stream";
 import {
   toThreeQuaternion,
   smoothQuaternion,
   distinctQuaternion,
   toDirection,
   distinctDirection,
-} from "./operators";
+} from "../heading/operators";
 
 type Dir = readonly [number, number, number] | null;
 
